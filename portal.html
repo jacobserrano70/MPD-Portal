@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Portal | Law Enforcement Resource</title>
+    <style>
+        /* --- Tactical Police Dark Mode Design System --- */
+        :root {
+            --bg-dark: #0a0d12;         /* Deep stealth midnight background */
+            --panel-dark: #111622;     /* Slightly lighter terminal panel color */
+            --police-navy: #090e15;    /* Darkest solid navy for sidebar navigation */
+            --action-blue: #1b4370;    /* Deep Precinct Blue borders */
+            --dispatcher-blue: #4a9fff;/* High-contrast active blue accent */
+            --text-main: #f0f4f8;      /* Crisp, bright text readability */
+            --text-muted: #8a99ad;     /* Muted secondary labels */
+            --border-color: rgba(74, 159, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden; /* Handled by app grid layout */
+        }
+
+        /* --- Moving Welcome Screen --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--police-navy);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+            
+            /* Sharp, structural grid lines */
+            background-image: 
+                linear-gradient(rgba(74, 159, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74, 159, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        #welcome-screen.dismissed {
+            transform: translateY(-100%);
+        }
+
+        .animate-up {
+            opacity: 0;
+            transform: translateY(25px);
+            animation: agencyFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* --- FIXED IMAGE BADGE STYLE --- */
+        .agency-badge {
+            width: auto;             /* Allows the image to expand naturally */
+            height: 240px;           /* Sets a clean, sharp height for the badge cluster */
+            background: transparent; /* Removes any leftover solid color blocks */
+            margin-bottom: 32px;
+            object-fit: contain;
+            
+            /* Tactical blue glow surrounding your custom graphic */
+            filter: drop-shadow(0 0 30px rgba(74, 159, 255, 0.3));
+        }
+
+        .title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 5px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--dispatcher-blue);
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-bottom: 48px;
+            text-transform: uppercase;
+            animation-delay: 0.2s;
+            text-align: center;
+        }
+
+        .enter-btn {
+            background: transparent;
+            border: 2px solid var(--dispatcher-blue);
+            color: var(--text-main);
+            padding: 14px 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            animation-delay: 0.4s;
+            text-transform: uppercase;
+        }
+
+        .enter-btn:hover {
+            background-color: var(--dispatcher-blue);
+            color: var(--police-navy);
+            box-shadow: 0 0 20px rgba(74, 159, 255, 0.4);
+        }
+
+        @keyframes agencyFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Master Application Grid --- */
+        .app-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Left Sidebar Navigation --- */
+        .sidebar {
+            background-color: var(--police-navy);
+            border-right: 1px solid rgba(74, 159, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            padding: 45px 24px;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-brand p {
+            font-size: 0.75rem;
+            color: var(--dispatcher-blue);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 45px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background-color: rgba(74, 159, 255, 0.1);
+            border-left: 3px solid var(--dispatcher-blue);
+            color: var(--text-main);
+        }
+
+        .sidebar-footer {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 20px;
+            line-height: 1.6;
+        }
+        
+        .sidebar-footer span {
+            color: var(--dispatcher-blue);
+            font-weight: 600;
+        }
+
+        /* --- Right Content Window --- */
+        .main-content {
+            background-color: var(--bg-dark);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .portal-header {
+            border-bottom: 2px solid var(--action-blue);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .portal-header h1 {
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* View Panels System */
+        .view-panel {
+            display: none; 
+            flex-grow: 1;
+            height: 100%;
+        }
+
+        .view-panel.active-panel {
+            display: flex; 
+            flex-direction: column;
+        }
+
+        /* Responsive Google Frame Containers */
+        .embed-container {
+            width: 100%;
+            flex-grow: 1;
+            background: var(--panel-dark);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .embed-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: invert(0.9) hue-rotate(180deg); 
+        }
+
+        /* --- Tactical Table Design for the Roster --- */
+        .roster-container {
+            background-color: var(--panel-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .tactical-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .tactical-table th {
+            background-color: var(--police-navy);
+            color: var(--dispatcher-blue);
+            padding: 16px 20px;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--action-blue);
+            position: sticky;
+            top: 0;
+        }
+
+        .tactical-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(74, 159, 255, 0.05);
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .tactical-table tr:hover td {
+            background-color: rgba(74, 159, 255, 0.08); 
+        }
